@@ -1,10 +1,11 @@
-from aiogram import F, Router
+from aiogram import Router
+from aiogram.exceptions import SkipHandler
 from aiogram.filters import Command
 from aiogram.types import Message
 
 from app.config import settings
 from app.database import Database
-from app.utils import escape, message_content
+from app.utils import escape
 
 router = Router()
 
@@ -55,6 +56,8 @@ async def my_tickets(message: Message, db: Database) -> None:
 
 @router.message(Command("reply"))
 async def client_reply(message: Message, db: Database) -> None:
+    if message.from_user.id in settings.admin_ids:
+        raise SkipHandler
     parts = message.text.split(maxsplit=2)
     if len(parts) != 3 or not parts[1].isdigit():
         await message.answer("Формат: /reply ID текст")
@@ -81,6 +84,8 @@ async def client_reply(message: Message, db: Database) -> None:
 
 @router.message(Command("close"))
 async def client_close(message: Message, db: Database) -> None:
+    if message.from_user.id in settings.admin_ids:
+        raise SkipHandler
     parts = message.text.split(maxsplit=1)
     if len(parts) != 2 or not parts[1].isdigit():
         await message.answer("Формат: /close ID")
