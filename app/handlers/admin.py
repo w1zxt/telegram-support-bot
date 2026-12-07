@@ -1,4 +1,5 @@
 from aiogram import Router
+from aiogram.exceptions import SkipHandler
 from aiogram.filters import Command
 from aiogram.types import Message
 
@@ -69,7 +70,7 @@ async def ticket_details(message: Message, db: Database) -> None:
 @router.message(Command("reply"))
 async def admin_reply(message: Message, db: Database) -> None:
     if not is_admin(message.from_user.id):
-        return
+        raise SkipHandler
     parts = message.text.split(maxsplit=2)
     if len(parts) != 3 or not parts[1].isdigit():
         await message.answer("Формат: /reply ID текст")
@@ -112,7 +113,7 @@ async def claim(message: Message, db: Database) -> None:
 @router.message(Command("close"))
 async def close_ticket(message: Message, db: Database) -> None:
     if not is_admin(message.from_user.id):
-        return
+        raise SkipHandler
     parts = message.text.split(maxsplit=1)
     if len(parts) != 2 or not parts[1].isdigit():
         await message.answer("Формат: /close ID")
